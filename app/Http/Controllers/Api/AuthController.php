@@ -30,4 +30,30 @@ class AuthController extends Controller
         ], 201);
 
     }
+
+
+    public function login(Request $request)
+    {
+        // Validate input
+        $request->validate([
+            'email' => 'required|string|email',
+            'password' => 'required|string|min:6',
+        ]);
+
+        // Grab credentials
+        $credentials = $request->only('email', 'password');
+
+        // Attempt login with JWT
+        if (!$token = \Tymon\JWTAuth\Facades\JWTAuth::attempt($credentials)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
+        }
+
+        // Return token + user info
+        return response()->json([
+            'message' => 'Login successful',
+            'token' => $token,
+            'user' => auth()->user()
+        ]);
+    }
+
 }
